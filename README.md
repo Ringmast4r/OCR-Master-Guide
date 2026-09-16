@@ -1,21 +1,23 @@
 <div align="center">
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:000000,100:0F766E&height=220&section=header&text=OCR%20MASTER%20GUIDE&fontSize=64&fontColor=ffffff&animation=twinkling&fontAlignY=35&desc=The%20best%20OCR%20of%202026%2C%20ranked%20%7C%2060%2B%20engines%20%7C%20Windows%20%2B%20Linux&descSize=18&descAlignY=58"/>
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:000000,100:0B7069&height=220&section=header&text=OCR%20MASTER%20GUIDE&fontSize=64&fontColor=ffffff&animation=twinkling&fontAlignY=35&desc=The%20best%20OCR%20of%202026%2C%20ranked%20%7C%2060%2B%20engines%20%7C%20Windows%20%2B%20Linux&descSize=18&descAlignY=58"/>
+
+`Windows` `Linux` [`Python`](https://www.python.org/) `OCR` `Reference` - Every OCR engine on Windows and Linux: Tesseract to VLMs, pairing recipes, bench scripts
 
 [![Typing SVG](https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=600&size=22&pause=1000&color=14B8A6&center=true&vCenter=true&multiline=true&repeat=true&width=950&height=80&lines=Which+OCR+is+actually+the+best+in+2026%3F;OmniDocBench+%C2%B7+olmOCR-Bench+%C2%B7+ranked%2C+installed%2C+measured;PaddleOCR-VL+%C2%B7+MinerU+%C2%B7+GLM-OCR+%C2%B7+Chandra+%C2%B7+Marker+%C2%B7+DeepSeek-OCR)](https://git.io/typing-svg)
 
 <br>
 
-[![Best](https://img.shields.io/badge/%231_OmniDocBench-PaddleOCR--VL_1.6-0F766E?style=for-the-badge&logo=baidu&logoColor=white)](#-leaderboard---best-ocr-2026)
+[![Best](https://img.shields.io/badge/%231_OmniDocBench-PaddleOCR--VL_1.6-0B7069?style=for-the-badge&logo=baidu&logoColor=white)](#-leaderboard---best-ocr-2026)
 [![Best2](https://img.shields.io/badge/%231_olmOCR--Bench-Chandra-14B8A6?style=for-the-badge&logo=huggingface&logoColor=white)](#-leaderboard---best-ocr-2026)
 [![Engines](https://img.shields.io/badge/Engines-60%2B-2DD4BF?style=for-the-badge&logo=databricks&logoColor=white)](docs/02-engine-atlas.md)
 [![Guides](https://img.shields.io/badge/Guides-13-000000?style=for-the-badge&logo=readme&logoColor=white)](#-docs)
-[![Install](https://img.shields.io/badge/Install_the_best-one_script-0F766E?style=for-the-badge&logo=python&logoColor=white)](#-install---best)
+[![Install](https://img.shields.io/badge/Install_the_best-one_script-0B7069?style=for-the-badge&logo=python&logoColor=white)](#-install---best)
 
-[![Stars](https://img.shields.io/github/stars/Ringmast4r/OCR-Master-Guide?style=flat-square&color=0F766E&label=%E2%98%85%20Stars)](https://github.com/Ringmast4r/OCR-Master-Guide/stargazers)
+[![Stars](https://img.shields.io/github/stars/Ringmast4r/OCR-Master-Guide?style=flat-square&color=0B7069&label=%E2%98%85%20Stars)](https://github.com/Ringmast4r/OCR-Master-Guide/stargazers)
 [![Forks](https://img.shields.io/github/forks/Ringmast4r/OCR-Master-Guide?style=flat-square&color=14B8A6&label=%E2%9A%A1%20Forks)](https://github.com/Ringmast4r/OCR-Master-Guide/network/members)
 [![Repo Size](https://img.shields.io/github/repo-size/Ringmast4r/OCR-Master-Guide?style=flat-square&color=000000)](#)
-[![Last Commit](https://img.shields.io/github/last-commit/Ringmast4r/OCR-Master-Guide?style=flat-square&color=0F766E)](https://github.com/Ringmast4r/OCR-Master-Guide/commits/main)
+[![Last Commit](https://img.shields.io/github/last-commit/Ringmast4r/OCR-Master-Guide?style=flat-square&color=0B7069)](https://github.com/Ringmast4r/OCR-Master-Guide/commits/main)
 [![Visitors](https://visitor-badge.laobi.icu/badge?page_id=Ringmast4r.OCR-Master-Guide)](#)
 
 <img src="OCR-Master-Guide.png" alt="OCR Master Guide Logo" width="280">
@@ -300,6 +302,6 @@ OCR-Master-Guide/
 
 <div align="center">
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0F766E,100:000000&height=120&section=footer&text=RANK%20%C2%B7%20INSTALL%20%C2%B7%20MEASURE%20%C2%B7%20DIFF&fontSize=18&fontColor=ffffff&fontAlignY=65"/>
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0B7069,100:000000&height=120&section=footer&text=RANK%20%C2%B7%20INSTALL%20%C2%B7%20MEASURE%20%C2%B7%20DIFF&fontSize=18&fontColor=ffffff&fontAlignY=65"/>
 
 </div>
