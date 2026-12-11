@@ -1,0 +1,7 @@
+*.webp binary
+*.png binary
+*.ttf binary
+*.tsv text eol=lf
+tools/readme/** text eol=lf
+tools/readme/vendor/fonts/*.ttf binary
+docs/bench-run.txt text eol=lf

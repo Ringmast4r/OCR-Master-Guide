@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OCR // Master Guide: the bench, played back</title>
+<!-- capture_demo.py films this page. It plays bench-run.tsv, the recording of three real runs of scripts/ocr_bench.py:
+     show(t) puts on the screen what a terminal would show t seconds into the film. Nothing in the tables is typed here by hand.
+     For each run the command is typed, then the run is played faster than it was, each line at the moment it came (the bar
+     at the top counts the real seconds and says how much faster), then the table stands for a moment. -->
+<style>
+  @font-face { font-family: 'DM Mono'; font-weight: 400; src: url(vendor/fonts/DMMono-Regular.ttf); }
+  @font-face { font-family: 'DM Mono'; font-weight: 500; src: url(vendor/fonts/DMMono-Medium.ttf); }
+  html, body { margin: 0; background: #030706; }
+  .frame { position: relative; width: 1200px; height: 720px; overflow: hidden;
+    background: radial-gradient(900px 420px at 50% 104%, rgba(20,184,166,.30), transparent 70%), linear-gradient(180deg, #030706 0%, #061412 70%, #030807 100%); }
+  .win { position: absolute; left: 20px; right: 20px; top: 22px; bottom: 22px; border-radius: 14px; overflow: hidden; background: #050a09;
+    box-shadow: 0 0 0 1.5px rgba(94,234,212,.36), 0 30px 60px -20px #000, 0 0 110px -20px rgba(20,184,166,.60); }
+  .bar { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: linear-gradient(180deg, #10231f, #0a1714); border-bottom: 1px solid rgba(94,234,212,.20); }
+  .bar i { width: 11px; height: 11px; border-radius: 50%; background: #24443e; flex: none; }
+  .bar i:first-child { background: #14B8A6; box-shadow: 0 0 8px #14B8A6; }
+  .bar span { margin-left: 10px; font: 500 13px/1 'DM Mono', monospace; color: #9ad6cb; }
+  .bar em { margin-left: auto; font: 500 13px/1 'DM Mono', monospace; font-style: normal; color: #6b998f; }
+  .screen { position: absolute; left: 0; right: 0; top: 35px; bottom: 0; overflow: hidden; }
+  pre { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 12px 18px 14px; font: 400 12.3px/19px 'DM Mono', monospace; color: #dff5f1; white-space: pre-wrap; word-break: break-all; }   /* a long command goes on to the next line, as in a terminal */
+  pre.top { bottom: auto; top: 0; }
+  pre u { text-decoration: none; color: #5eead4; }
+  pre b { font-weight: 500; color: #fff; }
+  pre s { text-decoration: none; color: #6ee79a; }
+  pre em { font-style: normal; color: #ffb86b; }
+  pre i { font-style: normal; color: #7fa39c; }
+  pre .cursor { display: inline-block; width: 8px; height: 14px; vertical-align: -2px; background: #5eead4; }
+</style>
+</head>
+<body>
+<div class="frame"><div class="win">
+  <div class="bar"><i></i><i></i><i></i><span>python scripts/ocr_bench.py</span><em id="clock"></em></div>
+  <div class="screen"><pre id="out"></pre></div>
+</div></div>
+<script type="module">
+  const TYPE = 1.4, PLAY = 6.6, READ = 2.6;                       // seconds of film for each run: typing the command, the run, reading its table
+  const SPAN = TYPE + PLAY + READ;
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  // a row of the table: the name, "ok", the seconds, the letters read, the two error rates, and how the text begins
+  const row = /^(\S+)(\s+)(ok)(\s+)([\d.]+)(\s+)(\d+)(\s+)([\d.]+)(\s+)([\d.]+)(  )(.*)$/;
+  const rate = (r, k) => +r === 0 ? `<s>${r}</s>` : +r > k ? `<em>${r}</em>` : `<b>${r}</b>`;
+  const paint = line => {
+    const m = line.match(row);
+    if (m) return `<b>${m[1]}</b>${m[2]}<s>${m[3]}</s>${m[4]}${m[5]}${m[6]}${m[7]}${m[8]}${rate(m[9], 0.1)}${m[10]}${rate(m[11], 0.2)}${m[12]}<i>${esc(m[13])}</i>`;
+    return esc(line).replace(/^(image: )(\S+)(.*)$/, '<i>$1</i><b>$2</b><i>$3</i>').replace(/^(engine .*|-+)$/, '<i>$1</i>');
+  };
+  const FILM = ['clean', 'noisy', 'ui'];                          // the runs of record_bench.py that the film shows
+  const runs = [];
+  for (const l of (await (await fetch('bench-run.tsv')).text()).replace(/\n$/, '').split('\n')) {
+    const [n, at] = l.split('\t', 2), line = l.slice(n.length + at.length + 2);
+    if (!FILM.includes(n)) continue;
+    if (line.startsWith('$ ')) runs.push({ took: +at, said: line.slice(2), lines: [] });
+    else runs[runs.length - 1].lines.push({ at: +at, line });
+  }
+  const out = document.getElementById('out'), screen = out.parentElement, clock = document.getElementById('clock');
+  const prompt = '<u>you@pc:~/OCR-Master-Guide$</u>';
+  window.length = runs.length * SPAN;
+  window.show = t => {
+    const cursor = '<span class="cursor"></span>', blink = Math.floor(t * 2) % 2 === 0 ? cursor : '', lines = [];
+    const now = Math.min(runs.length - 1, Math.floor(t / SPAN)), local = t - now * SPAN, r = runs[now];
+    for (const done of runs.slice(0, now)) lines.push(`${prompt}<b> ${esc(done.said)}</b>`, ...done.lines.map(l => paint(l.line)), '');
+    if (local < TYPE) {                                             // the command is being typed
+      lines.push(`${prompt}<b> ${esc(r.said.slice(0, Math.ceil(r.said.length * local / TYPE)))}</b>${cursor}`);
+      clock.textContent = `run ${now + 1} of ${runs.length}`;
+    } else {                                                        // the run, faster than it was: every line at its own moment
+      const real = Math.min(r.took, (local - TYPE) / PLAY * r.took), over = real >= r.took;
+      lines.push(`${prompt}<b> ${esc(r.said)}</b>`, ...r.lines.filter(l => l.at <= real).map(l => paint(l.line)));
+      lines.push(over ? '' : blink);
+      if (over) lines.push(prompt + ' ' + blink);
+      clock.textContent = `run ${now + 1} of ${runs.length}, ` + (over ? `took ${r.took.toFixed(1)} s` : `${real.toFixed(0)} s, shown ${Math.round(r.took / PLAY)} times faster`);
+    }
+    out.innerHTML = lines.join('\n');
+    out.className = out.offsetHeight < screen.clientHeight ? 'top' : '';     // fill from the top, then scroll like a terminal
+  };
+  window.tooWide = () => {                                        // the tables must not wrap: measure their widest line
+    const probe = document.createElement('span'), room = screen.clientWidth - 36;
+    probe.style.cssText = 'position: absolute; visibility: hidden; white-space: pre';
+    probe.textContent = runs.flatMap(r => r.lines.map(l => l.line)).reduce((a, b) => a.length >= b.length ? a : b, '');
+    out.append(probe); const w = probe.offsetWidth; probe.remove();
+    return w > room ? w + ' > ' + room : '';
+  };
+  window.show(0);
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

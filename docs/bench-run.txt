@@ -1,0 +1,86 @@
+$ python scripts/ocr_bench.py --list
+
+engine                 needs                  status
+tesseract              pytesseract            ok
+tesseract-psm6         pytesseract            ok
+tesseract-psm6-2x      pytesseract            ok
+rapidocr               rapidocr               ok
+rapidocr-onnxruntime   rapidocr_onnxruntime   not installed
+easyocr                easyocr                not installed
+paddleocr              paddleocr              ok
+paddleocr-vl           paddleocr              ok
+doctr                  doctr                  not installed
+onnxtr                 onnxtr                 not installed
+surya                  surya                  not installed
+winocr                 winocr                 ok
+oneocr                 oneocr                 ok
+ollama-qwen3-vl        ollama                 not installed
+
+$ python scripts/ocr_bench.py --list
+
+engine                 needs                  status
+tesseract              pytesseract            not installed
+tesseract-psm6         pytesseract            not installed
+tesseract-psm6-2x      pytesseract            not installed
+rapidocr               rapidocr               ok
+rapidocr-onnxruntime   rapidocr_onnxruntime   not installed
+easyocr                easyocr                not installed
+paddleocr              paddleocr              not installed
+paddleocr-vl           paddleocr              not installed
+doctr                  doctr                  not installed
+onnxtr                 onnxtr                 not installed
+surya                  surya                  ok
+winocr                 winocr                 not installed
+oneocr                 oneocr                 not installed
+ollama-qwen3-vl        ollama                 not installed
+
+$ python scripts/ocr_bench.py samples/clean_300dpi.png --gt samples/ground_truth.txt --engines tesseract,tesseract-psm6,rapidocr,paddleocr,paddleocr-vl,winocr
+
+image: samples/clean_300dpi.png   gt: samples/ground_truth.txt   gpu: True
+
+engine                 status                                 sec  chars     CER     WER  preview
+--------------------------------------------------------------------------------------------------------------
+tesseract              ok                                    2.80    284   0.011   0.050  OCR Master Guide sample page 01 |  | The quick brown fox jum
+tesseract-psm6         ok                                    1.04    284   0.011   0.050  OCR Master Guide sample page 01 |  | The quick brown fox jum
+rapidocr               ok                                    8.98    281   0.000   0.000  OCR Master Guide sample page 01 | The quick brown fox jumps 
+paddleocr              ok                                   50.56    281   0.000   0.000  OCR Master Guide sample page 01 | The quick brown fox jumps 
+paddleocr-vl           ok                                   84.24    281   0.000   0.000  OCR Master Guide sample page 01 | The quick brown fox jumps 
+winocr                 ok                                    0.57    281   0.039   0.100  OCR Master Guide sample page 01 The quick brown fox jumps ov
+
+$ python scripts/ocr_bench.py samples/noisy_skewed.png --gt samples/ground_truth.txt --engines tesseract,tesseract-psm6,rapidocr,paddleocr,paddleocr-vl,winocr
+
+image: samples/noisy_skewed.png   gt: samples/ground_truth.txt   gpu: True
+
+engine                 status                                 sec  chars     CER     WER  preview
+--------------------------------------------------------------------------------------------------------------
+tesseract              ok                                    3.36    288   0.025   0.075  OCR Master Guide sample page 01 | The quick brown fox jumps 
+tesseract-psm6         ok                                    2.35    328   0.591   1.275  | | . | lr < ter Guide sample page ae | i : 3 Pe brown fox j
+rapidocr               ok                                   20.12    281   0.000   0.000  OCR Master Guide sample page 01 | The quick brown fox jumps 
+paddleocr              ok                                   69.18    281   0.000   0.000  OCR Master Guide sample page 01 | The quick brown fox jumps 
+paddleocr-vl           ok                                  120.61    281   0.000   0.000  OCR Master Guide sample page 01 | The quick brown fox jumps 
+winocr                 ok                                    1.08    281   0.039   0.100  OCR Master Guide sample page 01 The quick brown fox jumps ov
+
+$ python scripts/ocr_bench.py samples/screenshot_ui.png --gt samples/ground_truth_ui.txt --engines tesseract,tesseract-psm6-2x,rapidocr,paddleocr,winocr
+
+image: samples/screenshot_ui.png   gt: samples/ground_truth_ui.txt   gpu: True
+
+engine                 status                                 sec  chars     CER     WER  preview
+--------------------------------------------------------------------------------------------------------------
+tesseract              ok                                    4.36    157   0.191   0.346  tical character recognition |  | Language: English (United S
+tesseract-psm6-2x      ok                                    2.16    160   0.062   0.231  Settings - Optical character recognition |  | Language: Engl
+rapidocr               ok                                   12.24    171   0.148   0.192  Settings - Optical character recognition | Language: English
+paddleocr              ok                                   39.43    171   0.148   0.192  Settings - Optical character recognition | Language: English
+winocr                 ok                                    0.58    164   0.111   0.192  Settings - Optical character recognition Language: English (
+
+$ python scripts/preprocess.py samples/noisy_skewed.png -o out/noisy_clean.png --denoise --binarize sauvola
+
+samples/noisy_skewed.png -> out/noisy_clean.png  [denoised; binarize sauvola]  1686x806
+
+$ python scripts/ocr_bench.py out/noisy_clean.png --gt samples/ground_truth.txt --engines tesseract,tesseract-psm6
+
+image: out/noisy_clean.png   gt: samples/ground_truth.txt   gpu: True
+
+engine                 status                                 sec  chars     CER     WER  preview
+--------------------------------------------------------------------------------------------------------------
+tesseract              ok                                    5.70    283   0.014   0.025  OCR Master Guide sample page 01 |  | The quick brown fox jum
+tesseract-psm6         ok                                    1.33    281   0.007   0.025  OCR Master Guide sample page 01 | The quick brown fox jumps 

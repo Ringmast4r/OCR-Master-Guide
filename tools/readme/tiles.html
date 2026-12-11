@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OCR // Master Guide: the README tiles</title>
+<!-- One tile for each thing the repository does, and the strip at the foot. capture_tiles.py photographs them at 2x on a
+     transparent page. What stands in the windows is not typed here by hand; capture_tiles.py reads it and hands it to fill():
+       boards         boards.tsv: the top of the two leaderboards, as their own pages gave it on the day in that file
+       runs           bench-run.tsv: real runs of scripts/ocr_bench.py and scripts/preprocess.py, written by record_bench.py
+       before, after  samples/noisy_skewed.png, and what scripts/preprocess.py makes of it (made again for the photograph)
+       atlas          the sections of docs/02-engine-atlas.md and how many rows each has
+       recipes        the headings of docs/06-pairing-recipes.md
+     The list in the second tile is the README's own table, shortened. -->
+<style>
+  @font-face { font-family: 'Cinzel Decorative'; font-weight: 700; src: url(vendor/fonts/CinzelDecorative-Bold.ttf); }
+  @font-face { font-family: 'DM Mono'; font-weight: 400; src: url(vendor/fonts/DMMono-Regular.ttf); }
+  @font-face { font-family: 'DM Mono'; font-weight: 500; src: url(vendor/fonts/DMMono-Medium.ttf); }
+  :root { --accent: #14B8A6; --hot: #5eead4; --ink: #eef9f6; --soft: #b3cdc8; --line: rgba(94,234,212,.38); }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; width: 1240px; background: #000; color: var(--ink); font: 400 16px/1.6 'DM Mono', monospace; display: grid; gap: 24px; }
+  .tile { position: relative; width: 1200px; height: 400px; overflow: hidden; border-radius: 26px; border: 1.5px solid rgba(20,184,166,.40);
+    background: radial-gradient(620px 300px at var(--gx, 70%) 74%, rgba(20,184,166,.30), transparent 72%), linear-gradient(180deg, #030706 0%, #06140f 62%, #030807 100%); }
+  .tile canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .text { position: absolute; left: 50px; top: 0; bottom: 0; width: 478px; display: flex; flex-direction: column; justify-content: center; z-index: 3; }
+  .flip .text { left: auto; right: 44px; }
+  .no { font-weight: 500; font-size: 14px; line-height: 1; letter-spacing: .20em; color: var(--hot); }
+  .no b { font-weight: 500; color: var(--soft); padding: 0 .15em; }
+  h3 { margin: 16px 0 14px; font: 700 35px/1.10 'Cinzel Decorative', serif; letter-spacing: .01em; color: #fff; text-shadow: 0 0 26px rgba(20,184,166,.75), 0 2px 0 rgba(0,0,0,.5); }
+  p { margin: 0; color: var(--soft); font-size: 15.5px; line-height: 1.58; letter-spacing: -.012em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chips span { font-weight: 500; font-size: 13px; line-height: 1; padding: 8px 11px; border-radius: 7px; color: #ccfbf1; background: rgba(20,184,166,.13); border: 1px solid rgba(45,212,191,.62); white-space: nowrap; }
+  .stage { position: absolute; right: 22px; top: 0; bottom: 0; width: 640px; perspective: 1500px; perspective-origin: 50% 45%; z-index: 2; }
+  .flip .stage { right: auto; left: 22px; }
+  .win { position: absolute; border-radius: 12px; overflow: hidden; background: #050a09; transform: rotateX(4deg) rotateY(-11deg);
+    box-shadow: 0 0 0 1.5px var(--line), 0 44px 50px -22px #000, 0 0 90px -14px rgba(20,184,166,.72); }
+  .flip .win { transform: rotateX(4deg) rotateY(11deg); }
+  .bar { height: 28px; display: flex; align-items: center; gap: 7px; padding: 0 12px; background: linear-gradient(180deg, #10231f, #0a1714); border-bottom: 1px solid rgba(94,234,212,.20); }
+  .bar i { width: 9px; height: 9px; border-radius: 50%; background: #24443e; flex: none; }
+  .bar i:first-child { background: var(--accent); box-shadow: 0 0 7px var(--accent); }
+  .bar span { margin-left: 8px; font-weight: 500; font-size: 11.5px; line-height: 1; color: #9ad6cb; white-space: nowrap; }
+  pre { margin: 0; padding: 12px 14px 14px; font: 400 11.2px/1.50 'DM Mono', monospace; color: #dff5f1; white-space: pre; overflow: hidden; }
+  pre u { text-decoration: none; color: var(--hot); }
+  pre b { font-weight: 500; color: #fff; }
+  pre s { text-decoration: none; color: #6ee79a; }
+  pre i { font-style: normal; color: #6f958d; }
+  .list { padding: 10px 18px 12px; }
+  .list div { display: flex; align-items: baseline; gap: 12px; font-size: 13.2px; line-height: 2.02; white-space: nowrap; border-bottom: 1px solid rgba(94,234,212,.10); }
+  .list div:last-child { border-bottom: 0; }
+  .list span { flex: 1; color: #dff5f1; overflow: hidden; }
+  .list b { font-weight: 500; color: var(--hot); }
+  .list em { font-style: normal; color: #7fa39c; width: 44px; text-align: right; }
+  .list i { font-style: normal; color: #6f958d; width: 20px; text-align: right; }
+  .list.small div { font-size: 12.2px; line-height: 1.74; }
+  .list .first span, .list .first b { color: #fff; }
+  .list .first i { color: var(--hot); }
+  /* the bench: a bar for the error rate of each engine */
+  .list.bench div { line-height: 2.5; }
+  .list.bench span { flex: none; width: 150px; }
+  .list.bench u { flex: 1; align-self: center; height: 8px; border-radius: 4px; background: rgba(94,234,212,.10); text-decoration: none; overflow: hidden; }
+  .list.bench u s { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #14B8A6, #ffb86b); }
+  .list.bench b { width: 50px; text-align: right; }
+  .list.bench b.zero { color: #6ee79a; }
+  .list.bench b.bad { color: #ffb86b; }
+  .list.bench em { width: 64px; }
+  .list .head { font-size: 11px; line-height: 1.9; color: #6f958d; letter-spacing: .08em; text-transform: uppercase; }
+  .list .head span, .list .head b, .list .head em { color: #6f958d; font-weight: 400; }
+  .shot { display: block; width: 100%; }
+  .win::after { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, rgba(255,255,255,.09), transparent 32%); pointer-events: none; }
+  .foot { position: relative; width: 1200px; height: 190px; overflow: hidden; border-radius: 26px; border: 1.5px solid rgba(20,184,166,.40);
+    background: radial-gradient(520px 170px at 24% 82%, rgba(20,184,166,.36), transparent 72%), linear-gradient(180deg, #030706 0%, #06140f 70%, #030807 100%); }
+  .foot canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .foot img { position: absolute; left: 70px; top: 12px; height: 166px; z-index: 2; }
+  .foot div { position: absolute; left: 486px; right: 40px; top: 0; bottom: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center; }
+  .foot strong { font: 700 32px/1 'Cinzel Decorative', serif; letter-spacing: .03em; color: #fff; text-shadow: 0 0 24px rgba(20,184,166,.85); white-space: nowrap; }
+  .foot strong em { font-style: normal; color: var(--hot); padding: 0 .1em; }
+  .foot small { margin-top: 17px; font-weight: 500; font-size: 13px; line-height: 1; letter-spacing: .15em; text-transform: uppercase; color: var(--soft); white-space: nowrap; }
+  .foot small em { font-style: normal; color: var(--hot); padding: 0 .35em; }
+</style>
+</head>
+<body>
+
+<section class="tile" id="tile-leaderboard">
+  <div class="text">
+    <div class="no">01 <b>//</b> leaderboard</div>
+    <h3>Two boards, read today</h3>
+    <p>Two public boards score how well a model turns a page into Markdown. Here is the top of both, copied from their own pages on the day shown, with the link to check it.</p>
+    <div class="chips"><span>OmniDocBench</span><span>olmOCR-Bench</span><span id="n-read"></span></div>
+  </div>
+  <div class="stage">
+    <div class="win" style="left: 26px; top: 16px; width: 596px"><div class="bar"><i></i><i></i><i></i><span>github.com/opendatalab/OmniDocBench</span></div><div class="list small" id="omni"></div></div>
+    <div class="win" style="left: 150px; top: 250px; width: 476px"><div class="bar"><i></i><i></i><i></i><span>github.com/allenai/olmocr &gt; olmOCR-Bench</span></div><div class="list small" id="olm"></div></div>
+  </div>
+</section>
+
+<section class="tile flip" id="tile-pick">
+  <div class="text">
+    <div class="no">02 <b>//</b> pick_an_engine</div>
+    <h3>Which engine for which job</h3>
+    <p>The best model on a board is not the best for every page. Fourteen kinds of work, each with the engine to try first and the one to fall back on when there is no GPU.</p>
+    <div class="chips"><span>14 jobs</span><span>GPU pick</span><span>CPU fallback</span></div>
+  </div>
+  <div class="stage">
+    <div class="win" style="left: 14px; top: 34px; width: 604px"><div class="bar"><i></i><i></i><i></i><span>README.md &gt; pick_an_engine</span></div>
+      <div class="list">
+        <div><span>Any page or PDF, and you want the best Markdown</span><b>PaddleOCR-VL</b></div>
+        <div><span>A whole folder of PDFs, end to end</span><b>MinerU 2.5</b></div>
+        <div><span>Old English scans, columns, tiny text</span><b>Chandra</b></div>
+        <div><span>Screenshots and UI text on Windows</span><b>OneOCR</b></div>
+        <div><span>Clean scans to a searchable PDF/A</span><b>OCRmyPDF</b></div>
+        <div><span>Handwriting from historical archives</span><b>Kraken</b></div>
+        <div><span>A product that needs a permissive licence</span><b>GLM-OCR</b></div>
+        <div><span>No GPU at all</span><b>RapidOCR</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tile" id="tile-bench">
+  <div class="text">
+    <div class="no">03 <b>//</b> ocr_bench</div>
+    <h3>Measured on your own page</h3>
+    <p>One command runs every engine you have on one picture and sets them side by side: seconds, letters read, and the error rate against the text you typed out. This is the noisy, tilted sample page.</p>
+    <div class="chips"><span id="n-engines"></span><span>CER and WER</span><span>1 command</span></div>
+  </div>
+  <div class="stage">
+    <div class="win" style="left: 26px; top: 40px; width: 596px"><div class="bar"><i></i><i></i><i></i><span id="bench-said"></span></div><div class="list bench" id="bench"></div></div>
+  </div>
+</section>
+
+<section class="tile flip" id="tile-preprocess">
+  <div class="text">
+    <div class="no">04 <b>//</b> preprocess</div>
+    <h3>Clean the page for the old engines</h3>
+    <p>Tesseract wants a flat page in black and white, and preprocess.py makes one. On the noisy sample, read as one block of text, its error rate fell from <span id="cer-before"></span> to <span id="cer-after"></span>. The new models want the picture as it is.</p>
+    <div class="chips"><span>OpenCV</span><span>denoise + Sauvola</span><span id="n-cer"></span></div>
+  </div>
+  <div class="stage">
+    <div class="win" style="left: 14px; top: 30px; width: 452px"><div class="bar"><i></i><i></i><i></i><span>samples/noisy_skewed.png</span></div><img class="shot" id="before" alt=""></div>
+    <div class="win" style="left: 150px; top: 196px; width: 468px"><div class="bar"><i></i><i></i><i></i><span id="prep-said"></span></div><img class="shot" id="after" alt=""></div>
+  </div>
+</section>
+
+<section class="tile" id="tile-install">
+  <div class="text">
+    <div class="no">05 <b>//</b> install_best</div>
+    <h3>One script installs the winners</h3>
+    <p>On Windows, install-best.ps1 builds two Python environments, one for PaddlePaddle and one for PyTorch: the two bring different cuDNN files and break each other in one process. Then the bench lists what it finds.</p>
+    <div class="chips"><span>2 environments</span><span>8 GB GPU</span><span>Linux: install-linux.sh</span></div>
+  </div>
+  <div class="stage">
+    <div class="win" style="left: 96px; top: 36px; width: 470px"><div class="bar"><i></i><i></i><i></i><span>.venv: python scripts/ocr_bench.py --list</span></div><pre id="list"></pre></div>
+  </div>
+</section>
+
+<section class="tile flip" id="tile-atlas">
+  <div class="text">
+    <div class="no">06 <b>//</b> atlas</div>
+    <h3>Every engine, not only the winners</h3>
+    <p>From Tesseract to the vision-language models: licence, whether it needs a GPU, what it is best at, where it is weak, and the line that installs it.</p>
+    <div class="chips"><span id="n-atlas"></span><span id="n-sections"></span><span>13 guides</span></div>
+  </div>
+  <div class="stage">
+    <div class="win" style="left: 14px; top: 16px; width: 604px"><div class="bar"><i></i><i></i><i></i><span>docs/02-engine-atlas.md</span></div><div class="list small" id="atlas"></div></div>
+  </div>
+</section>
+
+<section class="tile" id="tile-recipes">
+  <div class="text">
+    <div class="no">07 <b>//</b> recipes</div>
+    <h3>Recipes, start to finish</h3>
+    <p>Each one is a whole pipeline for one kind of document, with its commands: which engine reads it, what cleans it first, and what checks the result.</p>
+    <div class="chips"><span id="n-recipes"></span><span>with the commands</span><span>two engines and a diff</span></div>
+  </div>
+  <div class="stage">
+    <div class="win" style="left: 26px; top: 12px; width: 596px"><div class="bar"><i></i><i></i><i></i><span>docs/06-pairing-recipes.md</span></div><div class="list small" id="recipes"></div></div>
+  </div>
+</section>
+
+<section class="foot" id="foot">
+  <img id="cut" alt="">
+  <div><strong>OCR<em>//</em>Master Guide</strong><small>Ringmast4r<em>·</em>rank<em>·</em>install<em>·</em>measure</small></div>
+</section>
+
+<script type="module">
+  // the picture behind every tile: lines of words in their boxes, and specks of light
+  const rand = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  document.querySelectorAll('.tile, .foot').forEach((tile, k) => {
+    const foot = tile.className === 'foot', W = 1200, H = tile.offsetHeight, c = document.createElement('canvas'), x = c.getContext('2d'), r = rand(90 + k * 7);
+    const gx = foot ? 0.24 : tile.classList.contains('flip') ? 0.30 : 0.70;
+    tile.style.setProperty('--gx', gx * 100 + '%');
+    c.width = W * 2; c.height = H * 2; x.scale(2, 2); tile.prepend(c);
+    for (let row = 0; row < (foot ? 5 : 11); row++) {             // a page of text, seen as its boxes
+      const y = H * 0.10 + row * 34, fade = 0.26 * (1 - Math.abs(row - 5) / 9);
+      let px = W * gx - 330 + r() * 40;
+      while (px < W * gx + 330) {
+        const w = 22 + r() * 96;
+        x.strokeStyle = `rgba(45,212,191,${fade * (0.4 + 0.6 * r())})`; x.lineWidth = 1.1;
+        x.beginPath(); x.roundRect(px, y, w, 19, 3); x.stroke();
+        px += w + 9;
+      }
+    }
+    for (let i = 0; i < (foot ? 50 : 90); i++) {
+      const px = W * (gx + (r() + r() - 1) * 0.62), py = H * (0.05 + 0.92 * r()), s = 0.6 + 2.2 * r() ** 3, g = x.createRadialGradient(px, py, 0, px, py, s * 3);
+      g.addColorStop(0, `rgba(${200 + 55 * r()},255,246,${0.35 + 0.5 * r()})`); g.addColorStop(0.3, 'rgba(20,184,166,.28)'); g.addColorStop(1, 'rgba(20,184,166,0)'); x.fillStyle = g; x.fillRect(px - 9, py - 9, 18, 18);
+    }
+  });
+
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const $ = id => document.getElementById(id);
+  // a row of the bench's table: the name, "ok", the seconds, the letters read, the two error rates, and how the text begins
+  const ROW = /^(\S+)\s+ok\s+([\d.]+)\s+(\d+)\s+([\d.]+)\s+([\d.]+)  (.*)$/;
+  const table = lines => lines.map(l => l.match(ROW)).filter(Boolean).map(m => ({ engine: m[1], sec: m[2], chars: m[3], cer: m[4], wer: m[5] }));
+
+  window.fill = d => {
+    const when = new Date(d.read + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    $('n-read').textContent = 'read ' + when;
+    const board = (name, n) => d.boards.filter(b => b.board === name).slice(0, n)
+      .map((b, i) => `<div${i ? '' : ' class="first"'}><i>${b.rank}</i><span>${esc(b.model)}</span><em>${esc(b.size)}</em><b>${esc(b.overall)}</b></div>`).join('');
+    $('omni').innerHTML = board('omnidocbench', 8);
+    $('olm').innerHTML = board('olmocr-bench', 3);
+
+    const noisy = table(d.runs.noisy.lines), worst = Math.max(...noisy.map(r => +r.cer));
+    $('bench-said').textContent = 'python scripts/ocr_bench.py samples/noisy_skewed.png --gt ...';
+    $('bench').innerHTML = '<div class="head"><span>engine</span><u style="background: none"></u><b>CER</b><em>seconds</em></div>' + noisy.map(r =>
+      `<div><span>${esc(r.engine)}</span><u><s style="width: ${Math.max(1.5, 100 * r.cer / worst)}%"></s></u><b class="${+r.cer === 0 ? 'zero' : +r.cer > 0.1 ? 'bad' : ''}">${r.cer}</b><em>${r.sec} s</em></div>`).join('');
+    $('n-engines').textContent = noisy.length + ' engines';
+
+    const before = noisy.find(r => r.engine === 'tesseract-psm6').cer, after = table(d.runs.cleaned.lines).find(r => r.engine === 'tesseract-psm6').cer;
+    $('cer-before').textContent = before; $('cer-after').textContent = after;
+    $('n-cer').textContent = `CER ${before} to ${after}`;
+    $('prep-said').textContent = 'preprocess.py ' + d.runs.prep.said.split(' -o out/noisy_clean.png ')[1];
+    $('before').src = d.before; $('after').src = d.after;
+
+    const listing = run => run.lines.map(l => esc(l)
+      .replace(/^(engine .*)$/, '<i>$1</i>').replace(/( ok)$/, '<s>$1</s>').replace(/^(\S+)(\s+\S+\s+)(not installed)$/, '<i>$1$2$3</i>')).join('\n');
+    $('list').innerHTML = listing(d.runs.list);
+
+    $('atlas').innerHTML = d.atlas.map(s => `<div><i>${esc(s.letter)}</i><span>${esc(s.name)}</span><b>${s.rows}</b></div>`).join('');
+    $('n-atlas').textContent = d.atlas.reduce((n, s) => n + s.rows, 0) + ' entries';
+    $('n-sections').textContent = d.atlas.length + ' sections';
+    $('recipes').innerHTML = d.recipes.map(r => `<div><i>${r.no}</i><span>${esc(r.name)}</span></div>`).join('');
+    $('n-recipes').textContent = d.recipes.length + ' recipes';
+    document.body.dataset.ready = '1';
+  };
+
+  // nothing may be cut off: the capture stops when a text is wider than its window or a window runs out of its tile
+  window.tooBig = () => [...document.querySelectorAll('pre, .list span')].filter(p => p.scrollWidth > p.clientWidth + 1)
+    .map(p => p.textContent.slice(0, 50) + ': ' + p.scrollWidth + ' > ' + p.clientWidth)
+    .concat([...document.querySelectorAll('.tile .win')].filter(w => w.offsetTop + w.offsetHeight > 392).map(w => w.closest('.tile').id + ': window ends at ' + (w.offsetTop + w.offsetHeight)));
+</script>
+</body>
+</html>

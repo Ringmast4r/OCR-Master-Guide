@@ -1,0 +1,29 @@
+# The top of the two public leaderboards, as their own pages gave them when they were read. tiles.html and the README show these.
+# read	2026-12-11
+# omnidocbench	https://github.com/opendatalab/OmniDocBench	OmniDocBench (v1.6_full), end to end; newest entry in its update list: 2026-12-07
+# olmocr-bench	https://github.com/allenai/olmocr	olmOCR-Bench; the table has no date
+# board	rank	model	type	size	overall
+omnidocbench	1	PaddleOCR-VL-1.8	Specialized VLMs	0.9B	97.43
+omnidocbench	2	Ki-OCR	Specialized VLMs	1.3B	97.27
+omnidocbench	3	Sangfor-OCR	Specialized VLMs	1.2B	97.12
+omnidocbench	4	Youtu-Parsing-Omni	Omni-modal Parser	5B	97.11
+omnidocbench	5	OXR-1.0	Specialized VLMs	1.3B	97.03
+omnidocbench	6	TeleOCR	Specialized VLMs	1.2B	96.91
+omnidocbench	7	OvisOCR3	Specialized VLMs	0.8B	96.6861
+omnidocbench	8	OvisOCR2	Specialized VLMs	0.8B	96.47
+omnidocbench	9	MiniCPM-OCR 1.0	Specialized VLMs	1.3B	96.44
+omnidocbench	10	PaddleOCR-VL-1.6	Specialized VLMs	0.9B	96.34
+omnidocbench	11	MinerU2.5-Pro	Specialized VLMs	1.2B	95.75
+omnidocbench	12	GLM-OCR	Specialized VLMs	0.9B	95.22
+omnidocbench	13	PaddleOCR-VL-1.5	Specialized VLMs	0.9B	94.93
+omnidocbench	14	PaddleOCR-VL	Specialized VLMs	0.9B	94.18
+omnidocbench	15	Unlimited-OCR	Specialized VLMs	3B	94.00
+olmocr-bench	1	Chandra OCR 0.1.0		-	83.1
+olmocr-bench	2	Infinity-Parser 7B		7B	82.5
+olmocr-bench	3	olmOCR v0.4.0		-	82.4
+olmocr-bench	4	PaddleOCR-VL		-	80.0
+olmocr-bench	5	Marker 1.10.1		-	76.1
+olmocr-bench	6	DeepSeek-OCR		-	75.7
+olmocr-bench	7	MinerU 2.5.4		-	75.2
+olmocr-bench	8	Mistral OCR API		-	72.0
+olmocr-bench	9	Nanonets-OCR2-3B		3B	69.5
