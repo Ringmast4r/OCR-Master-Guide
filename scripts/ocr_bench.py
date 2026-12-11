@@ -79,9 +79,16 @@ def have(mod):
 
 
 def gpu_available():
+    """True if PyTorch or PaddlePaddle can see a CUDA GPU (install-best.ps1 puts them in separate venvs)."""
     try:
         import torch
-        return torch.cuda.is_available()
+        if torch.cuda.is_available():
+            return True
+    except Exception:
+        pass
+    try:
+        import paddle
+        return bool(paddle.device.is_compiled_with_cuda() and paddle.device.cuda.device_count() > 0)
     except Exception:
         return False
 
@@ -172,6 +179,38 @@ def run_paddleocr(path):
         ocr = PaddleOCR(use_angle_cls=False, lang="en", show_log=False)
         out = ocr.ocr(path, cls=False) or []
         return "\n".join(item[1][0] for page in out for item in (page or []))
+
+
+@engine("paddleocr-vl", "paddleocr")
+def run_paddleocr_vl(path):
+    """Rank 1 on OmniDocBench v1.6. Downloads PaddleOCR-VL-1.6 on first use. GPU strongly preferred."""
+    from paddleocr import PaddleOCRVL
+    pipe = PaddleOCRVL()
+    blocks = []
+    for r in pipe.predict(path):
+        found = None
+        j = getattr(r, "json", None)  # what save_to_json writes: {"res": {"parsing_res_list": [{"block_content": ...}]}}
+        if isinstance(j, dict):
+            found = j.get("res", j).get("parsing_res_list")
+        if found is None:
+            try:
+                found = r["parsing_res_list"]
+            except Exception:
+                found = []
+        page = []
+        for b in found or []:
+            if isinstance(b, dict):
+                text = b.get("block_content") or b.get("content") or ""
+            else:
+                text = getattr(b, "block_content", None) or getattr(b, "content", None) or ""
+            if isinstance(text, str) and text.strip():
+                page.append(text)
+        if not page:
+            md = getattr(r, "markdown", None)
+            if isinstance(md, dict) and md.get("markdown_texts"):
+                page.append(md["markdown_texts"])
+        blocks += page
+    return "\n".join(blocks)
 
 
 @engine("doctr", "doctr")
@@ -282,14 +321,27 @@ def main():
     if args.save:
         os.makedirs(args.save, exist_ok=True)
 
+    def show(row):
+        name, st, dt, n, c, w, text = row
+        cs = f"{c:7.3f}" if c is not None and c == c else "      -"
+        ws = f"{w:7.3f}" if w is not None and w == w else "      -"
+        prev = normalize(text).replace("\n", " | ")[:60]
+        print(f"{name:22} {st[:34]:34} {dt:7.2f} {n:6d} {cs} {ws}  {prev}", flush=True)
+
+    # the heading first and each row as soon as its engine is done, so a slow model does not look like a hang
+    print(f"\nimage: {args.image}   gt: {args.gt or '-'}   gpu: {gpu_available()}\n")
+    print(f"{'engine':22} {'status':34} {'sec':>7} {'chars':>6} {'CER':>7} {'WER':>7}  preview")
+    print("-" * 110, flush=True)
     rows = []
     for name in wanted:
         if name not in ENGINES:
             rows.append((name, "unknown engine", 0, 0, None, None, ""))
+            show(rows[-1])
             continue
         st = status_for(name)
         if st != "ok":
             rows.append((name, st, 0, 0, None, None, ""))
+            show(rows[-1])
             continue
         t0 = time.perf_counter()
         try:
@@ -304,15 +356,7 @@ def main():
         except Exception as e:  # noqa: BLE001
             dt = time.perf_counter() - t0
             rows.append((name, f"error: {type(e).__name__}: {str(e)[:60]}", dt, 0, None, None, ""))
-
-    print(f"\nimage: {args.image}   gt: {args.gt or '-'}   gpu: {gpu_available()}\n")
-    print(f"{'engine':22} {'status':34} {'sec':>7} {'chars':>6} {'CER':>7} {'WER':>7}  preview")
-    print("-" * 110)
-    for name, st, dt, n, c, w, text in rows:
-        cs = f"{c:7.3f}" if c is not None and c == c else "      -"
-        ws = f"{w:7.3f}" if w is not None and w == w else "      -"
-        prev = normalize(text).replace("\n", " | ")[:60]
-        print(f"{name:22} {st[:34]:34} {dt:7.2f} {n:6d} {cs} {ws}  {prev}")
+        show(rows[-1])
     if args.full:
         for name, st, dt, n, c, w, text in rows:
             if st == "ok":

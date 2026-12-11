@@ -2,69 +2,66 @@
 .SYNOPSIS
   OCR Master Guide: install the leaderboard winners that fit an 8 GB GPU, natively on Windows.
 
-  PaddleOCR-VL 1.6   rank 1 OmniDocBench  (Baidu, 0.9B)         via paddlepaddle-gpu + paddleocr[doc-parser]
-  MinerU 2.5         rank 2 OmniDocBench  (OpenDataLab, 1.2B)   via mineru[core], vlm-transformers backend
-  Marker + Surya 2   rank 5 olmOCR-Bench  (Datalab)             via marker-pdf, surya-ocr
-  Docling            IBM/Linux Foundation pipeline              via docling
-  Transformers       runs GLM-OCR, DeepSeek-OCR, dots.ocr, Chandra (4-bit), Nanonets-OCR2, LightOnOCR from Hugging Face
-  RapidOCR, pytesseract, winocr   CPU engines for the diff (recipe 13)
+  Two venvs, on purpose. PaddlePaddle ships cuDNN 9.5 and PyTorch ships cuDNN 9.10; loaded in one process they
+  clash ("cudnn_cnn64_9.dll: the specified procedure could not be found"). Keeping them apart is the fix.
+
+  .venv         PaddleOCR-VL 1.6   rank 1 OmniDocBench  (Baidu, 0.9B)     paddlepaddle-gpu + paddleocr[doc-parser]
+                RapidOCR, pytesseract, winocr, jiwer, opencv           CPU engines + eval for the diff
+  .venv-torch   MinerU 2.5         rank 2 OmniDocBench  (OpenDataLab)   mineru[core], vlm-transformers backend
+                Marker + Surya 2   rank 5 olmOCR-Bench  (Datalab)       marker-pdf, surya-ocr
+                Docling            IBM / Linux Foundation                docling
+                Transformers       GLM-OCR, DeepSeek-OCR, dots.ocr, Chandra 4-bit, Nanonets-OCR2, LightOnOCR
+                + the same CPU engines, so ocr_bench.py works in either venv
 
 .USAGE
-  .\scripts\install-best.ps1                 # everything above into .\.venv (Python 3.11/3.12 via py launcher)
-  .\scripts\install-best.ps1 -Cuda cu126     # pick the torch/paddle CUDA tag (default cu126; cu118 for old drivers)
-  .\scripts\install-best.ps1 -SkipMinerU     # skip the AGPL one
-
-  ~6 GB of downloads. Re-runnable. Tesseract itself: run install-windows.ps1 (winget) or skip it.
+  .\scripts\install-best.ps1                 # both venvs (Python 3.11/3.12 via py launcher), ~6 GB of downloads
+  .\scripts\install-best.ps1 -Cuda cu126     # torch/paddle CUDA tag (default cu126; cu118 for old drivers)
+  .\scripts\install-best.ps1 -PaddleOnly     # just .venv
+  .\scripts\install-best.ps1 -TorchOnly      # just .venv-torch
+  Re-runnable. Tesseract itself: run install-windows.ps1 (winget) or skip it.
 #>
-param([string]$Cuda = "cu126", [switch]$SkipMinerU, [switch]$SkipMarker)
+param([string]$Cuda = "cu126", [switch]$PaddleOnly, [switch]$TorchOnly)
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Set-Location $root
 Write-Host "== OCR Master Guide: install the best ($Cuda) ==" -ForegroundColor Cyan
 
-# Python 3.11 / 3.12
 $py = $null
 foreach ($v in @("-3.12", "-3.11")) {
     try { & py $v --version *> $null; if ($LASTEXITCODE -eq 0) { $py = $v; break } } catch {}
 }
 if (-not $py) { throw "Need Python 3.11 or 3.12 via the py launcher: winget install Python.Python.3.12" }
-if (-not (Test-Path ".venv\Scripts\python.exe")) { & py $py -m venv .venv }
-$pip = ".\.venv\Scripts\python.exe"
-& $pip -m pip install -U pip wheel
 
-# 1. PyTorch CUDA (Marker, Surya, Docling, Transformers models, MinerU vlm backend)
-Write-Host "-- torch $Cuda" -ForegroundColor Cyan
-& $pip -m pip install torch torchvision --index-url "https://download.pytorch.org/whl/$Cuda"
-
-# 2. PaddlePaddle GPU + PaddleOCR-VL (rank 1)
-Write-Host "-- paddlepaddle-gpu $Cuda + paddleocr[doc-parser]" -ForegroundColor Cyan
-& $pip -m pip install "paddlepaddle-gpu==3.2.1" -i "https://www.paddlepaddle.org.cn/packages/stable/$Cuda/"
-& $pip -m pip install -U "paddleocr[doc-parser]"
-
-# 3. CPU engines + eval tools
-Write-Host "-- CPU stack (rapidocr, pytesseract, winocr, jiwer, opencv, pymupdf)" -ForegroundColor Cyan
-& $pip -m pip install -r scripts\requirements.txt
-
-# 4. Marker + Surya 2 + Docling + Transformers
-if (-not $SkipMarker) {
-    Write-Host "-- marker-pdf, surya-ocr, docling, transformers, accelerate, bitsandbytes" -ForegroundColor Cyan
-    & $pip -m pip install marker-pdf surya-ocr docling transformers accelerate bitsandbytes
+function New-Venv($dir) {
+    if (-not (Test-Path "$dir\Scripts\python.exe")) { & py $py -m venv $dir }
+    & "$dir\Scripts\python.exe" -m pip install -U pip wheel
+    return "$dir\Scripts\python.exe"
 }
 
-# 5. MinerU 2.5 (AGPL-3.0)
-if (-not $SkipMinerU) {
-    Write-Host "-- mineru[core]" -ForegroundColor Cyan
-    & $pip -m pip install -U "mineru[core]"
+if (-not $TorchOnly) {
+    Write-Host "`n-- .venv: PaddlePaddle GPU $Cuda + PaddleOCR-VL (rank 1) + CPU engines" -ForegroundColor Cyan
+    $p = New-Venv ".venv"
+    & $p -m pip install "paddlepaddle-gpu==3.2.1" -i "https://www.paddlepaddle.org.cn/packages/stable/$Cuda/"
+    & $p -m pip install -U "paddleocr[doc-parser]"
+    & $p -m pip install -r scripts\requirements.txt
+    & $p -m pip install "opencv-python==4.10.0.84" "opencv-contrib-python==4.10.0.84"   # paddlex pin
+    & $p -c "import paddle; print('paddle', paddle.__version__, 'cuda', paddle.device.is_compiled_with_cuda(), paddle.device.get_device())"
+    & $p -c "import paddleocr; print('paddleocr', paddleocr.__version__)"
 }
 
-# 6. Verify
-Write-Host "`n== verify ==" -ForegroundColor Cyan
-& $pip -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else '')"
-& $pip -c "import paddle; print('paddle', paddle.__version__, 'gpu', paddle.device.is_compiled_with_cuda())"
-& $pip -c "import paddleocr; print('paddleocr', paddleocr.__version__)"
-& $pip scripts\ocr_bench.py --list
-Write-Host "`nRank 1 model, first run downloads PaddleOCR-VL-1.6:" -ForegroundColor Green
-Write-Host "  .\.venv\Scripts\Activate.ps1"
-Write-Host "  paddleocr doc_parser -i samples\clean_300dpi.png --save_path out\"
-Write-Host "  mineru -p some.pdf -o out\ -b vlm-transformers"
-Write-Host "  marker_single some.pdf --output_dir out\"
+if (-not $PaddleOnly) {
+    Write-Host "`n-- .venv-torch: torch $Cuda + Marker + Surya + Docling + Transformers + MinerU + CPU engines" -ForegroundColor Cyan
+    $t = New-Venv ".venv-torch"
+    & $t -m pip install torch torchvision --index-url "https://download.pytorch.org/whl/$Cuda"
+    & $t -m pip install marker-pdf surya-ocr docling transformers accelerate bitsandbytes
+    & $t -m pip install -U "mineru[core]"
+    & $t -m pip install -r scripts\requirements.txt
+    & $t -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else '')"
+}
+
+Write-Host "`n== next ==" -ForegroundColor Green
+Write-Host "  .venv\Scripts\python -m paddleocr doc_parser -i samples\clean_300dpi.png --save_path out\vl     # rank 1, Markdown + JSON"
+Write-Host "  .venv\Scripts\python scripts\ocr_bench.py samples\noisy_skewed.png --gt samples\ground_truth.txt   # Paddle side"
+Write-Host "  .venv-torch\Scripts\mineru -p some.pdf -o out\mineru -b vlm-transformers                          # rank 2"
+Write-Host "  .venv-torch\Scripts\marker_single some.pdf --output_dir out\marker"
+Write-Host "  .venv-torch\Scripts\python scripts\ocr_bench.py samples\noisy_skewed.png --gt samples\ground_truth.txt   # torch side"
